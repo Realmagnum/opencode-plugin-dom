@@ -1,0 +1,29 @@
+{
+  "name": "opencode-plugin-dom",
+  "version": "0.1.0",
+  "description": "DOM adaptation primitives for OpenCode Desktop GUI plugins: a relevance-filtered mutation gate and an anchored node mount, both owned by the caller's Solid lifetime",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "src",
+    "scripts",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "node --experimental-strip-types --test test/*.test.ts",
+    "ci": "npm run typecheck && npm test && npm run build",
+    "check:dom": "node scripts/check-dom.mjs"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.3"
+  }
+}
