@@ -21,6 +21,9 @@
  *
  * Both are plain DOM, own no state outside the call, and return `stop()`, so a
  * plugin wires them to `onCleanup`/its setup cleanup.
+ *
+ * dom-contract-exception: this package is where the shared observers live, so
+ * the raw `new MutationObserver` calls below are the sanctioned ones.
  */
 
 /** Where an anchored node belongs: a container and the sibling it goes before. */
@@ -51,6 +54,13 @@ export interface MutationGateOptions {
   relevant?(records: readonly MutationRecord[]): boolean
   /** Minimum milliseconds between passes. Defaults to 250. */
   interval?: number
+  /**
+   * Observe attribute changes too, because a state the pass reads lives in an
+   * attribute (`data-status`, `data-unread`, `lang`, …) rather than in markup
+   * that is added or removed. Pass a list to receive only those attributes.
+   * Defaults to false, which keeps a streaming page quiet.
+   */
+  attributes?: boolean | readonly string[]
   /** The element to observe. Defaults to the document element. */
   observe?: Element
   /** The document to read `hidden` from. Defaults to the global one. */
@@ -173,7 +183,18 @@ export function createMutationGate(options: MutationGateOptions): MutationGate {
     schedule()
   })
 
-  observer.observe(root, { childList: true, subtree: true })
+  const attributeFilter = typeof options.attributes === "object" ? [...options.attributes] : undefined
+
+  observer.observe(root, {
+    childList: true,
+    subtree: true,
+    ...(options.attributes
+      ? {
+          attributes: true,
+          ...(attributeFilter ? { attributeFilter } : {}),
+        }
+      : {}),
+  })
 
   return {
     schedule,

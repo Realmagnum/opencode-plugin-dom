@@ -48,6 +48,13 @@ export interface MutationGateOptions {
     relevant?(records: readonly MutationRecord[]): boolean;
     /** Minimum milliseconds between passes. Defaults to 250. */
     interval?: number;
+    /**
+     * Observe attribute changes too, because a state the pass reads lives in an
+     * attribute (`data-status`, `data-unread`, `lang`, …) rather than in markup
+     * that is added or removed. Pass a list to receive only those attributes.
+     * Defaults to false, which keeps a streaming page quiet.
+     */
+    attributes?: boolean | readonly string[];
     /** The element to observe. Defaults to the document element. */
     observe?: Element;
     /** The document to read `hidden` from. Defaults to the global one. */

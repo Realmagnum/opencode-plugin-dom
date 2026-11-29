@@ -11,7 +11,7 @@ what froze the renderer: a document-wide `MutationObserver` plus a full
 
 These primitives make the well-behaved version the easy one.
 
-## `createMutationGate({ run, relevant, interval })`
+## `createMutationGate({ run, relevant, interval, attributes })`
 
 Runs a whole-document pass only when a batch can change what it draws, and at
 most once per interval. Returns `{ schedule, flush, stop }`.
@@ -20,6 +20,8 @@ most once per interval. Returns `{ schedule, flush, stop }`.
 const gate = createMutationGate({
   run: () => render(),
   interval: 250,
+  // State that lives in an attribute needs attributes observed; list the few.
+  attributes: ["data-status", "data-unread"],
   // Only rows and chrome this plugin decorates wake a pass: streamed text does not.
   relevant: (records) => records.some((record) => canChangeRows(record)),
 })
@@ -29,7 +31,8 @@ onCleanup(() => gate.stop())
 ```
 
 It skips while `document.hidden`, coalesces a burst into one `requestAnimationFrame`,
-and drops a pass whose interval has not elapsed.
+and drops a pass whose interval has not elapsed. Attribute observation is off by
+default and expects the same `relevant` filter the child-list batches get.
 
 ## `createAnchor({ node, find, place, relevant, interval })`
 

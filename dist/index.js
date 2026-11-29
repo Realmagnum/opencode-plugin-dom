@@ -95,7 +95,17 @@ export function createMutationGate(options) {
             return;
         schedule();
     });
-    observer.observe(root, { childList: true, subtree: true });
+    const attributeFilter = typeof options.attributes === "object" ? [...options.attributes] : undefined;
+    observer.observe(root, {
+        childList: true,
+        subtree: true,
+        ...(options.attributes
+            ? {
+                attributes: true,
+                ...(attributeFilter ? { attributeFilter } : {}),
+            }
+            : {}),
+    });
     return {
         schedule,
         flush() {
